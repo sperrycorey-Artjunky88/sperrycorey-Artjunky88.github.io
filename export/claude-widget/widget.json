@@ -1,0 +1,18 @@
+{
+  "name": "Solstice Horizon",
+  "prompt": "Atmospheric weather and solar horizon widget for Kansas City with live Open-Meteo temperature, hourly spline curve, sunrise-to-sunset solar arc, wind, US AQI, UV index, and barometric trend. Includes interactive ATMOS, SOLAR, and AIR telemetry lenses, manual refresh, and full iOS 27 Tinted and Liquid Glass support.",
+  "hosts": [
+    "api.open-meteo.com",
+    "air-quality-api.open-meteo.com"
+  ],
+  "location": false,
+  "settings": [],
+  "connector": null,
+  "updates": [
+    {
+      "kind": "poll",
+      "origin": "inferred",
+      "minutes": 30
+    }
+  ]
+}
