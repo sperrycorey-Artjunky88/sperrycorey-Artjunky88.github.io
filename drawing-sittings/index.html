@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drawing Sittings — One small sitting at a time</title>
+<style>
+:root{--paper:#f6f1e7;--ink:#23201b;--muted:#6b6355;--accent:#a33b20;--card:#fffdf7;--line:#ddd2bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+.hero{text-align:center;padding:3.5rem 1.25rem 2.25rem;border-bottom:2px solid var(--ink)}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:.8rem;color:var(--accent);margin:0 0 .75rem}
+.hero h1{font-size:3rem;margin:0;line-height:1.1}
+.tagline{font-size:1.35rem;font-style:italic;color:var(--muted);margin:.75rem 0 1.5rem}
+.hero-prompt{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem 1.25rem;font-size:1.05rem;margin:0;max-width:34em}
+.hero-prompt small{display:block;color:var(--muted);font-style:italic;margin-top:.25rem}
+main{max-width:880px;margin:0 auto;padding:0 1.25rem 3rem}
+.block{padding-top:2.75rem}
+.block h2{font-size:1.8rem;margin:0 0 1.25rem;border-bottom:1px solid var(--line);padding-bottom:.5rem}
+.steps,.mediums{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.step,.medium{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.step-num{display:inline-block;width:2rem;height:2rem;line-height:2rem;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-weight:bold;margin-bottom:.5rem}
+.step h3,.medium h3{margin:.25rem 0 .5rem;font-size:1.2rem}
+.step p,.medium p{margin:0;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:.65rem 1.4rem;font-size:1rem}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1rem}
+.sitting{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:1.5rem;text-align:center}
+.sitting .prompt{font-size:1.6rem;margin:.25rem 0}
+.sitting .detail{color:var(--muted);font-style:italic;margin:0 0 1rem}
+.label{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;color:var(--accent);margin:1.25rem 0 .5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:.5rem 1.1rem;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.timer{font-size:3.2rem;font-variant-numeric:tabular-nums;margin:1rem 0 .25rem;line-height:1}
+.summary{color:var(--muted);margin:0}
+.done{font-size:1.15rem;color:var(--accent)}
+.log{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.log th,.log td{text-align:left;padding:.65rem .9rem;border-bottom:1px solid var(--line)}
+.log th{background:var(--ink);color:var(--paper);font-weight:normal;letter-spacing:.04em}
+.log tr:last-child td{border-bottom:none}
+.note{color:var(--muted);font-style:italic}
+.closing p{font-size:1.15rem;max-width:34em}
+footer{border-top:2px solid var(--ink);text-align:center;padding:1.5rem 1.25rem 2.5rem;color:var(--muted)}
+@media(max-width:640px){.steps,.mediums{grid-template-columns:1fr}.hero h1{font-size:2.3rem}.log th,.log td{padding:.5rem .55rem;font-size:.92rem}.timer{font-size:2.6rem}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">A personal drawing practice</p>
+  <h1>Drawing Sittings</h1>
+  <p class="tagline">One small sitting at a time.</p>
+  <p class="hero-prompt">Today's prompt: <strong id="daily-prompt">—</strong><small id="daily-detail"></small></p>
+</header>
+<main>
+  <section class="block">
+    <h2>Do a Sitting Right Here</h2>
+    <div class="sitting">
+      <p class="label">Your prompt</p>
+      <p class="prompt" id="prompt-title">—</p>
+      <p class="detail" id="prompt-detail"></p>
+      <div class="controls">
+        <button class="btn secondary" id="another" type="button">Another prompt</button>
+        <button class="btn secondary" id="back-today" type="button" hidden>Back to today's</button>
+      </div>
+      <p class="label">Pick a medium</p>
+      <div class="chips" id="mediums">
+        <button class="chip" type="button" data-medium="Graphite" aria-pressed="true">Graphite</button>
+        <button class="chip" type="button" data-medium="Charcoal" aria-pressed="false">Charcoal</button>
+        <button class="chip" type="button" data-medium="Ink" aria-pressed="false">Ink</button>
+      </div>
+      <p class="label">Pick a length</p>
+      <div class="chips" id="lengths">
+        <button class="chip" type="button" data-minutes="5" aria-pressed="false">5 min</button>
+        <button class="chip" type="button" data-minutes="10" aria-pressed="true">10 min</button>
+        <button class="chip" type="button" data-minutes="15" aria-pressed="false">15 min</button>
+        <button class="chip" type="button" data-minutes="20" aria-pressed="false">20 min</button>
+      </div>
+      <p class="timer" id="timer">10:00</p>
+      <p class="summary" id="summary"></p>
+      <p class="done" id="done" hidden>Sitting done. Log it in the app — date, medium, prompt, minutes.</p>
+      <div class="controls">
+        <button class="btn" id="start" type="button">Start sitting</button>
+        <button class="btn secondary" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+    <p class="note">This page runs the sitting. The app keeps the log, the streak, and the history — same prompt, same day, two separate pieces.</p>
+  </section>
+
+  <section class="block">
+    <h2>The Practice</h2>
+    <div class="steps">
+      <div class="step"><span class="step-num">1</span><h3>Get a prompt</h3><p>One subject, picked for the day. No deciding, no scrolling for ideas — the prompt is just there.</p></div>
+      <div class="step"><span class="step-num">2</span><h3>Sit down</h3><p>Five to twenty minutes. One sitting, sized to fit a real day. When the time is up, the sitting is done.</p></div>
+      <div class="step"><span class="step-num">3</span><h3>Log it</h3><p>Date, medium, prompt, minutes. The log is the proof the practice is alive — one line per sitting.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>The Three Mediums</h2>
+    <div class="mediums">
+      <div class="medium"><h3>Graphite</h3><p>Pencils. Light lines, slow shading, eraser as a tool. The everyday medium — quiet and forgiving.</p></div>
+      <div class="medium"><h3>Charcoal</h3><p>Dark, fast, messy. Big shapes first, details later. The medium for bold shadows and loose work.</p></div>
+      <div class="medium"><h3>Ink</h3><p>No erasing. Every line commits. The medium that teaches you to look twice before the pen moves.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>A Week of Sittings</h2>
+    <table class="log">
+      <thead><tr><th>Day</th><th>Medium</th><th>Prompt</th><th>Minutes</th></tr></thead>
+      <tbody>
+        <tr><td>Monday</td><td>Graphite</td><td>A coffee mug, from the side</td><td>15</td></tr>
+        <tr><td>Tuesday</td><td>Charcoal</td><td>The shadow under a chair</td><td>10</td></tr>
+        <tr><td>Wednesday</td><td>Ink</td><td>A set of keys</td><td>20</td></tr>
+        <tr><td>Thursday</td><td>Graphite</td><td>A hand, open</td><td>15</td></tr>
+        <tr><td>Friday</td><td>Charcoal</td><td>A window at night</td><td>10</td></tr>
+        <tr><td>Saturday</td><td>Ink</td><td>A tree with no leaves</td><td>20</td></tr>
+        <tr><td>Sunday</td><td>Graphite</td><td>Whatever is on the table</td><td>15</td></tr>
+      </tbody>
+    </table>
+    <p class="note">A sample week, showing the shape of the log. Real sittings get logged in the app.</p>
+  </section>
+
+  <section class="block closing">
+    <h2>No classes. No purchases.</h2>
+    <p>The materials are already in the drawer — graphite pencils, charcoal, and ink. The practice grows one small sitting at a time, sized to fit the days as they are.</p>
+  </section>
+</main>
+<footer><p>Drawing Sittings — the webpage runs a sitting; the app keeps the log. Same daily prompt in both.</p></footer>
+<script>
+// Drawing Sittings — webpage.
+// Same 31 prompts, same order, same date rotation as the app and its widget,
+// so all three pieces show the same prompt on the same day.
+(function () {
+  var PROMPTS = [
+    ["Your coffee mug","Just the mug. Get the ellipse of the rim right before you shade anything."],
+    ["Your keys","Drop them on the table and draw them where they land. No rearranging."],
+    ["A chair, from below","Sit on the floor. Legs, stretchers, and the underside nobody draws."],
+    ["Your own hand","The one not holding the pencil. Knuckles are boxes, fingernails are tiny shields."],
+    ["The view out the nearest window","Frame it with the window edges. Whatever is out there counts."],
+    ["A crumpled piece of paper","Every fold is a plane change. Chase the hard shadows."],
+    ["Shoes by the door","Worn ones are better — they hold the shape of a foot."],
+    ["A plant, leaf by leaf","Start with the stem's gesture, then hang the leaves on it."],
+    ["The kitchen sink","Faucet, dishes, all of it. Chrome is just darks next to whites."],
+    ["A pet, asleep","Work fast and quiet. If they move, start the shape again."],
+    ["Your truck or car, front corner","Headlight, wheel, and the fender curve between them."],
+    ["A stack of books","Three or four, slightly crooked. Lettering on the spines optional."],
+    ["Tools on the workbench","Pick three. Draw the gaps between them too."],
+    ["A doorway with light coming through","The light shape is the drawing. Everything else is support."],
+    ["Breakfast, before you eat it","Eggs, toast, plate. Ten minutes of drawing, then it's yours."],
+    ["The ceiling fan or a light fixture","Looking straight up is a perspective most people never practice."],
+    ["A tree you can see from home","Trunk first, then the big masses. Skip the individual leaves."],
+    ["Your reflection in a dark window","Night works best. You're drawing two rooms at once."],
+    ["A hat or cap","On a table, not a head. The brim's curve does the talking."],
+    ["The contents of one pocket or drawer","Empty it, spread it out, draw the whole honest pile."],
+    ["Stairs","Any set. Each step is the same box, repeated and shrinking."],
+    ["A jar or bottle, half full","The liquid line stays level even when the jar tilts in your drawing. Check it."],
+    ["Power lines and a pole","The sag of the wires is the whole subject. Everything else is straight lines."],
+    ["Someone watching TV","Draw the glow side of the face. The screen lights half, the room takes the rest."],
+    ["A fence line","Posts marching off and getting smaller. Rhythm plus perspective."],
+    ["Your work boots, mud and all","Scuffs and mud are texture, not mistakes. Put them in."],
+    ["A single cloud","No outline — just the shadow shapes inside it. Squint first."],
+    ["The mailbox","Yours or the row of them. A plain box that has to read at a glance."],
+    ["A bicycle wheel","Spokes are a patience exercise. Count them if you have to."],
+    ["Tonight's dinner plate, empty","After the meal: plate, fork, crumbs. The sitting after the sitting."],
+    ["Your front door, from inside","Knob, deadbolt, the light at the edges. Home, drawn from the safe side."]
+  ];
+  function promptForDate(d) {
+    var midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dayIndex = Math.floor(midnight.getTime() / 86400000);
+    var i = ((dayIndex % PROMPTS.length) + PROMPTS.length) % PROMPTS.length;
+    return i;
+  }
+  var todayIndex = promptForDate(new Date());
+  var offset = 0, medium = "Graphite", minutes = 10;
+  var remaining = minutes * 60, ticking = null, running = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function current() { return PROMPTS[(todayIndex + offset) % PROMPTS.length]; }
+  function fmt(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function render() {
+    var p = current(), t = PROMPTS[todayIndex];
+    $("daily-prompt").textContent = t[0];
+    $("daily-detail").textContent = t[1];
+    $("prompt-title").textContent = p[0];
+    $("prompt-detail").textContent = p[1];
+    $("back-today").hidden = offset === 0;
+    $("timer").textContent = fmt(remaining);
+    $("summary").textContent = medium + " · " + p[0] + " · " + minutes + " min";
+    $("start").textContent = running ? "Pause" : (remaining < minutes * 60 && remaining > 0 ? "Keep going" : "Start sitting");
+  }
+  function stop() { if (ticking) clearInterval(ticking); ticking = null; running = false; }
+  $("another").addEventListener("click", function () { offset = (offset + 1) % PROMPTS.length; render(); });
+  $("back-today").addEventListener("click", function () { offset = 0; render(); });
+  function chips(id, fn) {
+    var box = $(id);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fn(b);
+    });
+  }
+  chips("mediums", function (b) { medium = b.getAttribute("data-medium"); render(); });
+  chips("lengths", function (b) { minutes = parseInt(b.getAttribute("data-minutes"), 10); stop(); remaining = minutes * 60; $("done").hidden = true; render(); });
+  $("start").addEventListener("click", function () {
+    if (running) { stop(); render(); return; }
+    if (remaining <= 0) remaining = minutes * 60;
+    $("done").hidden = true; running = true;
+    ticking = setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) { remaining = 0; stop(); $("done").hidden = false; }
+      render();
+    }, 1000);
+    render();
+  });
+  $("reset").addEventListener("click", function () { stop(); remaining = minutes * 60; $("done").hidden = true; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
