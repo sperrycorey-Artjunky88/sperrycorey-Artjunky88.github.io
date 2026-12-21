@@ -1,0 +1,30 @@
+name: Materialize Solstice Horizon binary assets
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode previews, rebuild zip, commit binaries
+        run: |
+          set -euo pipefail
+          for f in export/previews/*.png.b64; do
+            [ -e "$f" ] || continue
+            base64 -d "$f" > "${f%.b64}"
+            rm "$f"
+          done
+          rm -rf /tmp/zipbuild CoreOS-SolsticeHorizon.zip
+          mkdir -p /tmp/zipbuild
+          cp -a export /tmp/zipbuild/CoreOS-SolsticeHorizon
+          (cd /tmp/zipbuild && zip -r -X "$GITHUB_WORKSPACE/CoreOS-SolsticeHorizon.zip" CoreOS-SolsticeHorizon)
+          touch .nojekyll
+          unzip -l CoreOS-SolsticeHorizon.zip
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Materialize preview PNGs and download zip [skip ci]"
+          git push origin HEAD:main
